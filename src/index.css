@@ -1,0 +1,96 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+@theme {
+  --font-display: "Lora", Georgia, serif;
+  --font-sans: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --color-cream: #F7F3EB;
+  --color-paper: #FDFBF7;
+  --color-limestone: #EDE7DA;
+  --color-border-warm: #DCD3C2;
+  --color-moss: #283B32;
+  --color-moss-deep: #1C2A23;
+  --color-moss-soft: #435B4E;
+  --color-terracotta: #B55331;
+  --color-terracotta-dark: #933F22;
+  --color-ochre: #8C6324;
+  --color-ink: #252320;
+  --color-ink-muted: #625A4E;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    background-color: var(--color-cream);
+    color: var(--color-ink);
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-terracotta);
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom Leaflet popup styling to match warm archival theme */
+.leaflet-container {
+  font-family: var(--font-sans);
+  background-color: #EBE5D9;
+  z-index: 1;
+}
+
+.leaflet-popup-content-wrapper {
+  background-color: #FDFBF7;
+  color: #252320;
+  border-radius: 0.75rem;
+  box-shadow: 0 12px 32px rgba(28, 42, 35, 0.14);
+  border: 1px solid #DCD3C2;
+  padding: 0;
+}
+
+.leaflet-popup-content {
+  margin: 0;
+  min-width: 230px;
+}
+
+.leaflet-popup-tip {
+  background-color: #FDFBF7;
+  border: 1px solid #DCD3C2;
+}
+
+.hue-marker-pin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  border: 2.5px solid #FDFBF7;
+  box-shadow: 0 4px 12px rgba(28, 42, 35, 0.28);
+  color: #FDFBF7;
+  font-weight: 600;
+  font-size: 11px;
+  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.hue-marker-pin:hover {
+  transform: scale(1.14);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

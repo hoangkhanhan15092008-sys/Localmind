@@ -1,0 +1,6 @@
+{
+  "name": "LocalMind Huế",
+  "description": "Hệ thống khám phá địa phương thông minh tại cố đô Huế với AI lập lịch trình, bản đồ tương tác Leaflet và tích hợp Google Maps.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
