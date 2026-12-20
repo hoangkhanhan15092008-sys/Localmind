@@ -368,7 +368,7 @@ export default function App() {
     <div className="flex min-h-screen flex-col bg-[#F7F3EB] text-[#252320]">
       <Header activeTab={activeTab} savedCount={totalSavedCount} onNavigate={navigate} />
 
-      <main className="flex-1">
+      <main id="main-content" className="flex-1">
         {activeTab === 'home' && (
           <HomeView
             favoriteIds={favoriteIds}

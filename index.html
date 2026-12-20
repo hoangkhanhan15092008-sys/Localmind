@@ -1,32 +1,241 @@
 <!doctype html>
-<html lang="vi">
+<html lang="vi" dir="ltr">
   <head>
+    <!-- ===== Mã hóa & Hiển thị cơ bản ===== -->
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="format-detection" content="telephone=no" />
+
+    <!-- ===== Tiêu đề & SEO chính ===== -->
     <title>LocalMind Huế – Hệ thống khám phá địa phương thông minh</title>
     <meta
       name="description"
-      content="Khám phá ẩm thực, di sản cố đô và homestay tại Huế với AI lập lịch trình thông minh, bản đồ tương tác Leaflet và Google Maps."
+      content="Khám phá ẩm thực, di sản cố đô và khách sạn, homestay tại Huế với AI lập lịch trình theo ngày, tìm kiếm thông minh, bản đồ tương tác Leaflet và Google Maps."
     />
+    <meta
+      name="keywords"
+      content="LocalMind Huế, du lịch Huế, ẩm thực Huế, khách sạn Huế, homestay Huế, AI lập lịch trình Huế, bản đồ du lịch Huế, Hoàng Thành Huế, cơm hến, bánh canh, lăng Khải Định, lăng Tự Đức"
+    />
+    <meta name="author" content="LocalMind Huế" />
+    <meta name="language" content="Vietnamese" />
+    <meta
+      name="robots"
+      content="index, follow, max-image-preview:large, max-snippet:-1"
+    />
+
+    <!-- ===== Thông tin địa lý cố đô Huế ===== -->
+    <meta name="geo.region" content="VN-26" />
+    <meta name="geo.placename" content="Thành phố Huế, Thừa Thiên Huế, Việt Nam" />
+    <meta name="geo.position" content="16.463713;107.590866" />
+    <meta name="ICBM" content="16.463713, 107.590866" />
+
+    <!-- ===== Giao diện trình duyệt & Biểu tượng ứng dụng ===== -->
+    <meta name="application-name" content="LocalMind Huế" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#283B32" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="LocalMind Huế" />
+    <link rel="icon" href="/favicon.ico" />
+    <link rel="shortcut icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" href="/favicon.ico" />
+
+    <!-- ===== OpenGraph (Facebook, Zalo, Discord, LinkedIn...) ===== -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="vi_VN" />
+    <meta property="og:site_name" content="LocalMind Huế" />
     <meta
       property="og:title"
       content="LocalMind Huế – Hệ thống khám phá địa phương thông minh"
     />
     <meta
       property="og:description"
-      content="Lập lịch trình du lịch Huế theo ngôn ngữ tự nhiên, lọc địa điểm ẩm thực, tham quan, lưu trú và chỉ đường trực tiếp qua Google Maps."
+      content="Lập lịch trình du lịch Huế chi tiết theo từng ngày bằng AI, tìm kiếm quán ăn, điểm tham quan, lưu trú, đánh giá kèm ảnh/video và chỉ đường qua Google Maps."
     />
-    <meta property="og:type" content="website" />
+    <meta
+      property="og:image"
+      content="/src/assets/images/hue_hero_citadel_1797658387649.jpg"
+    />
+    <meta
+      property="og:image:alt"
+      content="Hoàng Thành Huế – LocalMind Huế"
+    />
+    <meta property="og:image:width" content="1376" />
+    <meta property="og:image:height" content="768" />
+
+    <!-- ===== Twitter / X Card ===== -->
     <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="LocalMind Huế – Hệ thống khám phá địa phương thông minh"
+    />
+    <meta
+      name="twitter:description"
+      content="Lập lịch trình du lịch Huế chi tiết theo từng ngày bằng AI, tìm kiếm địa điểm ăn uống, di sản, homestay và bản đồ tương tác."
+    />
+    <meta
+      name="twitter:image"
+      content="/src/assets/images/hue_hero_citadel_1797658387649.jpg"
+    />
+    <meta
+      name="twitter:image:alt"
+      content="Hoàng Thành Huế – LocalMind Huế"
+    />
+
+    <!-- ===== Tối ưu tốc độ tải font, bản đồ & ảnh Hero ===== -->
+    <link rel="dns-prefetch" href="https://fonts.googleapis.com" />
+    <link rel="dns-prefetch" href="https://fonts.gstatic.com" />
+    <link rel="dns-prefetch" href="https://tile.openstreetmap.org" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://tile.openstreetmap.org" crossorigin />
+    <link
+      rel="preload"
+      as="image"
+      href="/src/assets/images/hue_hero_citadel_1797658387649.jpg"
+      fetchpriority="high"
+    />
     <link
       href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500&family=Lora:ital,wght@0,500;0,600;0,700;1,500&display=swap"
       rel="stylesheet"
     />
+
+    <!-- ===== Dữ liệu có cấu trúc Schema.org (JSON-LD) ===== -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebApplication",
+            "name": "LocalMind Huế",
+            "alternateName": "LocalMind Huế – Hệ thống khám phá địa phương thông minh",
+            "applicationCategory": "TravelApplication",
+            "operatingSystem": "All",
+            "inLanguage": "vi",
+            "description": "Khám phá ẩm thực, di sản cố đô và khách sạn, homestay tại Huế với AI lập lịch trình theo ngày, tìm kiếm thông minh, đánh giá kèm ảnh/video, bản đồ tương tác Leaflet và chỉ đường Google Maps.",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "VND"
+            },
+            "featureList": [
+              "AI lập lịch trình du lịch Huế chi tiết theo từng ngày",
+              "Tìm kiếm và lọc riêng quán ăn, điểm du lịch, khách sạn / homestay",
+              "Bản đồ tương tác Leaflet và tích hợp Google Maps chỉ đường",
+              "Đánh giá địa điểm kèm ảnh và video thực tế",
+              "Lưu địa điểm yêu thích và lịch trình ngay trên trình duyệt"
+            ]
+          },
+          {
+            "@type": "TouristDestination",
+            "name": "Thành phố Huế",
+            "description": "Cố đô Huế nổi tiếng với quần thể di tích triều Nguyễn, sông Hương, ẩm thực đặc sắc và các khu lưu trú yên tĩnh.",
+            "geo": {
+              "@type": "GeoCoordinates",
+              "latitude": 16.463713,
+              "longitude": 107.590866
+            },
+            "address": {
+              "@type": "PostalAddress",
+              "addressLocality": "Huế",
+              "addressRegion": "Thừa Thiên Huế",
+              "addressCountry": "VN"
+            }
+          }
+        ]
+      }
+    </script>
+
+    <!-- ===== Đồng bộ URL canonical & ảnh chia sẻ theo tên miền hiện tại ===== -->
+    <script>
+      (function () {
+        try {
+          var pageUrl = window.location.origin + window.location.pathname;
+
+          var canonical = document.querySelector('link[rel="canonical"]');
+          if (!canonical) {
+            canonical = document.createElement('link');
+            canonical.setAttribute('rel', 'canonical');
+            document.head.appendChild(canonical);
+          }
+          canonical.setAttribute('href', pageUrl);
+
+          var ogUrl = document.querySelector('meta[property="og:url"]');
+          if (!ogUrl) {
+            ogUrl = document.createElement('meta');
+            ogUrl.setAttribute('property', 'og:url');
+            document.head.appendChild(ogUrl);
+          }
+          ogUrl.setAttribute('content', pageUrl);
+
+          var ogImage = document.querySelector('meta[property="og:image"]');
+          var rawImage = ogImage && ogImage.getAttribute('content');
+          var absoluteImage = rawImage
+            ? new URL(rawImage, window.location.origin).href
+            : '';
+
+          if (ogImage && absoluteImage) {
+            ogImage.setAttribute('content', absoluteImage);
+          }
+
+          var twitterImage = document.querySelector(
+            'meta[name="twitter:image"]'
+          );
+          if (twitterImage && absoluteImage) {
+            twitterImage.setAttribute('content', absoluteImage);
+          }
+        } catch (_err) {
+          // Bỏ qua nếu môi trường không hỗ trợ window.location
+        }
+      })();
+    </script>
   </head>
-  <body class="bg-[#F7F3EB] text-[#252320] antialiased selection:bg-[#B55331]/20 selection:text-[#1E2E26]">
+
+  <body
+    class="bg-[#F7F3EB] text-[#252320] antialiased selection:bg-[#B55331]/20 selection:text-[#1E2E26]"
+  >
+    <!-- ===== Liên kết hỗ trợ bàn phím / trình đọc màn hình ===== -->
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-lg focus:bg-[#283B32] focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-[#FDFBF7] focus:shadow-lg focus:outline-none"
+    >
+      Chuyển đến nội dung chính
+    </a>
+
+    <!-- ===== Thông báo khi trình duyệt tắt JavaScript ===== -->
+    <noscript>
+      <div
+        style="
+          max-width: 640px;
+          margin: 48px auto;
+          padding: 24px 28px;
+          background: #fdfbf7;
+          border: 1px solid #dcd3c2;
+          border-radius: 12px;
+          color: #252320;
+          font-family: system-ui, -apple-system, sans-serif;
+          line-height: 1.6;
+        "
+      >
+        <h1 style="margin: 0 0 8px; font-size: 20px; color: #283b32">
+          LocalMind Huế – Hệ thống khám phá địa phương thông minh
+        </h1>
+        <p style="margin: 0">
+          Vui lòng bật JavaScript trên trình duyệt để sử dụng AI lập lịch trình,
+          tìm kiếm địa điểm, bản đồ tương tác và tính năng đánh giá kèm ảnh/video.
+        </p>
+      </div>
+    </noscript>
+
+    <!-- ===== Điểm gắn ứng dụng React ===== -->
     <div id="root"></div>
+
+    <!-- ===== Tệp khởi chạy chính ===== -->
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
