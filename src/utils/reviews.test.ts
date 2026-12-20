@@ -2,6 +2,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { HUE_PLACES } from '../data/places';
 import {
+  formatFileSize,
+  validateReviewMediaFile,
+} from './mediaStorage';
+import {
   buildPlaceReviewRecord,
   buildSiteFeedbackRecord,
   getPlaceRatingSummary,
@@ -72,4 +76,40 @@ test('site feedback validation and record builder work properly', () => {
   assert.equal(record.author, 'Người dùng LocalMind Huế');
   assert.equal(record.topic, 'Dữ liệu địa điểm');
   assert.equal(record.createdAt, '18/12/2026');
+});
+
+test('review media validator accepts images and videos and rejects unsupported or oversized files', () => {
+  assert.deepEqual(
+    validateReviewMediaFile({ name: 'mon-ngon.jpg', type: 'image/jpeg', size: 2 * 1024 * 1024 }),
+    { ok: true, kind: 'image' }
+  );
+  assert.deepEqual(
+    validateReviewMediaFile({ name: 'review.mp4', type: 'video/mp4', size: 8 * 1024 * 1024 }),
+    { ok: true, kind: 'video' }
+  );
+  assert.equal(
+    validateReviewMediaFile({ name: 'doc.pdf', type: 'application/pdf', size: 1000 }).ok,
+    false
+  );
+  assert.equal(
+    validateReviewMediaFile({ name: 'huge.png', type: 'image/png', size: 15 * 1024 * 1024 }).ok,
+    false
+  );
+  assert.equal(
+    validateReviewMediaFile({ name: 'long.mp4', type: 'video/mp4', size: 40 * 1024 * 1024 }).ok,
+    false
+  );
+  assert.equal(formatFileSize(150 * 1024), '150 KB');
+  assert.equal(formatFileSize(2.5 * 1024 * 1024), '2.5 MB');
+
+  const withMedia = buildPlaceReviewRecord(
+    'food-com-am-phu',
+    'Minh Anh',
+    5,
+    'Món ăn ngon, không gian thoáng đãng rất đáng ghé.',
+    new Date('2026-12-19T10:00:00Z'),
+    [{ id: 'm1', type: 'image', name: 'com.jpg', mimeType: 'image/jpeg', size: 120000 }]
+  );
+  assert.equal(withMedia.media?.length, 1);
+  assert.equal(withMedia.media?.[0].type, 'image');
 });

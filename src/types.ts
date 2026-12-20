@@ -72,6 +72,14 @@ export interface SavedItinerary {
   stops: ItineraryStop[];
 }
 
+export interface ReviewMediaItem {
+  id: string;
+  type: 'image' | 'video';
+  name: string;
+  mimeType: string;
+  size: number;
+}
+
 export interface PlaceReview {
   id: string;
   placeId: string;
@@ -80,6 +88,7 @@ export interface PlaceReview {
   comment: string;
   createdAt: string;
   isUserSubmitted?: boolean;
+  media?: ReviewMediaItem[];
 }
 
 export type SiteFeedbackTopic =

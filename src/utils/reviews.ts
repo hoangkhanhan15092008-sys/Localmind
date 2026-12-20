@@ -85,7 +85,8 @@ export function buildPlaceReviewRecord(
   author: string,
   rating: number,
   comment: string,
-  now: Date = new Date()
+  now: Date = new Date(),
+  media?: PlaceReview['media']
 ): PlaceReview {
   return {
     id: `user-rev-${now.getTime()}`,
@@ -95,6 +96,7 @@ export function buildPlaceReviewRecord(
     comment: comment.trim(),
     createdAt: formatTodayVi(now),
     isUserSubmitted: true,
+    ...(media && media.length > 0 ? { media } : {}),
   };
 }
 

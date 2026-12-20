@@ -1,8 +1,27 @@
-import { useEffect, useState } from 'react';
-import { Clock, Compass, ExternalLink, Heart, MapPin, Plus, Star, Trash2, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import {
+  Camera,
+  Clock,
+  Compass,
+  ExternalLink,
+  Film,
+  Heart,
+  MapPin,
+  Plus,
+  Star,
+  Trash2,
+  X,
+} from 'lucide-react';
 import { CATEGORY_META } from '../data/places';
-import type { Place, PlaceReview } from '../types';
+import type { Place, PlaceReview, ReviewMediaItem } from '../types';
 import { buildGoogleMapsSearchUrl } from '../utils/maps';
+import {
+  MAX_REVIEW_MEDIA,
+  formatFileSize,
+  prepareReviewImageBlob,
+  saveReviewMediaBlob,
+  validateReviewMediaFile,
+} from '../utils/mediaStorage';
 import {
   formatRatingScore,
   getPlaceRatingSummary,
@@ -10,12 +29,26 @@ import {
   RATING_LABELS,
   validatePlaceReview,
 } from '../utils/reviews';
+import { ReviewLightbox, ReviewMediaGallery } from './ReviewMedia';
+
+interface PendingMediaItem {
+  id: string;
+  file: File;
+  kind: 'image' | 'video';
+  previewUrl: string;
+}
 
 interface PlaceModalProps {
   place: Place | null;
   isFavorite: boolean;
   userReviews: PlaceReview[];
-  onAddReview: (placeId: string, author: string, rating: number, comment: string) => void;
+  onAddReview: (
+    placeId: string,
+    author: string,
+    rating: number,
+    comment: string,
+    media?: ReviewMediaItem[]
+  ) => void;
   onDeleteReview: (reviewId: string) => void;
   onClose: () => void;
   onToggleFavorite: (placeId: string) => void;
@@ -41,6 +74,21 @@ export function PlaceModal({
   const [comment, setComment] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
   const [formSuccess, setFormSuccess] = useState<string | null>(null);
+  const [pendingMedia, setPendingMedia] = useState<PendingMediaItem[]>([]);
+  const [submittingMedia, setSubmittingMedia] = useState(false);
+  const [lightboxImage, setLightboxImage] = useState<{ src: string; alt: string } | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const pendingMediaRef = useRef<PendingMediaItem[]>([]);
+
+  pendingMediaRef.current = pendingMedia;
+
+  const clearPendingMedia = () => {
+    pendingMediaRef.current.forEach((item) => URL.revokeObjectURL(item.previewUrl));
+    setPendingMedia([]);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+  };
 
   useEffect(() => {
     setImgFailed(false);
@@ -50,16 +98,24 @@ export function PlaceModal({
     setComment('');
     setFormError(null);
     setFormSuccess(null);
+    setLightboxImage(null);
+    clearPendingMedia();
   }, [place?.id, place?.image]);
+
+  useEffect(() => {
+    return () => {
+      pendingMediaRef.current.forEach((item) => URL.revokeObjectURL(item.previewUrl));
+    };
+  }, []);
 
   useEffect(() => {
     if (!place) return;
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
+      if (event.key === 'Escape' && !lightboxImage) onClose();
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [place, onClose]);
+  }, [place, onClose, lightboxImage]);
 
   if (!place) return null;
 
@@ -70,7 +126,58 @@ export function PlaceModal({
   const gallery = place.galleryImages && place.galleryImages.length > 1 ? place.galleryImages : [];
   const displayedImage = activeImage || place.image;
 
-  const handleSubmitReview = (event: React.FormEvent) => {
+  const handleFilesSelected = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const fileList = event.target.files;
+    if (!fileList || fileList.length === 0) return;
+
+    const remainingSlots = MAX_REVIEW_MEDIA - pendingMedia.length;
+    if (remainingSlots <= 0) {
+      setFormError(`Mỗi đánh giá có thể đính kèm tối đa ${MAX_REVIEW_MEDIA} ảnh hoặc video.`);
+      event.target.value = '';
+      return;
+    }
+
+    const incoming = Array.from(fileList);
+    const added: PendingMediaItem[] = [];
+    let firstError: string | null = null;
+
+    if (incoming.length > remainingSlots) {
+      firstError = `Chỉ thêm được tối đa ${MAX_REVIEW_MEDIA} ảnh hoặc video cho mỗi đánh giá.`;
+    }
+
+    for (const file of incoming.slice(0, remainingSlots)) {
+      const check = validateReviewMediaFile(file);
+      if (!check.ok) {
+        if (!firstError) firstError = check.error;
+        continue;
+      }
+      const uniqueId = `rev-media-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      added.push({
+        id: uniqueId,
+        file,
+        kind: check.kind,
+        previewUrl: URL.createObjectURL(file),
+      });
+    }
+
+    if (added.length > 0) {
+      setPendingMedia((prev) => [...prev, ...added]);
+    }
+    setFormError(firstError);
+    setFormSuccess(null);
+    event.target.value = '';
+  };
+
+  const handleRemovePendingMedia = (id: string) => {
+    setPendingMedia((prev) => {
+      const target = prev.find((item) => item.id === id);
+      if (target) URL.revokeObjectURL(target.previewUrl);
+      return prev.filter((item) => item.id !== id);
+    });
+    setFormError(null);
+  };
+
+  const handleSubmitReview = async (event: React.FormEvent) => {
     event.preventDefault();
     const error = validatePlaceReview({ rating, comment });
     if (error) {
@@ -78,12 +185,40 @@ export function PlaceModal({
       setFormSuccess(null);
       return;
     }
-    onAddReview(place.id, author, rating, comment);
-    setAuthor('');
-    setComment('');
-    setRating(5);
+
+    setSubmittingMedia(true);
     setFormError(null);
-    setFormSuccess('Cảm ơn bạn! Đánh giá đã được lưu và cập nhật ngay.');
+    try {
+      const savedMedia: ReviewMediaItem[] = [];
+      for (const item of pendingMedia) {
+        const processedBlob =
+          item.kind === 'image' ? await prepareReviewImageBlob(item.file) : item.file;
+        await saveReviewMediaBlob(item.id, processedBlob);
+        savedMedia.push({
+          id: item.id,
+          type: item.kind,
+          name: item.file.name,
+          mimeType: processedBlob.type || item.file.type,
+          size: processedBlob.size,
+        });
+      }
+
+      onAddReview(place.id, author, rating, comment, savedMedia);
+      setAuthor('');
+      setComment('');
+      setRating(5);
+      clearPendingMedia();
+      setFormError(null);
+      setFormSuccess(
+        savedMedia.length > 0
+          ? `Cảm ơn bạn! Đánh giá kèm ${savedMedia.length} ảnh/video đã được lưu ngay.`
+          : 'Cảm ơn bạn! Đánh giá đã được lưu và cập nhật ngay.'
+      );
+    } catch {
+      setFormError('Không thể lưu tệp đính kèm. Vui lòng thử chọn ảnh hoặc video dung lượng nhỏ hơn.');
+    } finally {
+      setSubmittingMedia(false);
+    }
   };
 
   return (
@@ -330,6 +465,12 @@ export function PlaceModal({
                       <p className="mt-1.5 text-sm leading-relaxed text-[#3E3932]">
                         {review.comment}
                       </p>
+                      {review.media && review.media.length > 0 && (
+                        <ReviewMediaGallery
+                          media={review.media}
+                          onOpenImage={(src, alt) => setLightboxImage({ src, alt })}
+                        />
+                      )}
                     </div>
                     {review.isUserSubmitted && (
                       <button
@@ -407,6 +548,76 @@ export function PlaceModal({
                     className="w-full rounded-md border border-[#DCD3C2] bg-[#F7F3EB] px-3 py-2 text-sm text-[#1C2A23] placeholder:text-[#7B7264] focus:border-[#B55331] focus:outline-none"
                   />
                 </div>
+                {/* Attach photos & videos */}
+                <div className="rounded-lg border border-dashed border-[#C9BFA9] bg-[#FAF6EE] p-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <input
+                        ref={fileInputRef}
+                        id="review-media-input"
+                        type="file"
+                        accept="image/*,video/*"
+                        multiple
+                        onChange={handleFilesSelected}
+                        className="sr-only"
+                      />
+                      <label
+                        htmlFor="review-media-input"
+                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-[#DCD3C2] bg-[#FDFBF7] px-3 py-1.5 text-xs font-semibold text-[#283B32] transition-colors hover:border-[#283B32] hover:bg-[#EDE7DA]"
+                      >
+                        <Camera className="h-3.5 w-3.5 text-[#B55331]" aria-hidden="true" />
+                        <span>Thêm ảnh / video</span>
+                      </label>
+                    </div>
+                    <span className="text-[11px] text-[#7B7264] tabular-nums">
+                      Tối đa {MAX_REVIEW_MEDIA} tệp ({pendingMedia.length}/{MAX_REVIEW_MEDIA}) · Ảnh ≤ 10MB, Video ≤ 30MB
+                    </span>
+                  </div>
+
+                  {pendingMedia.length > 0 && (
+                    <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                      {pendingMedia.map((item) => (
+                        <div
+                          key={item.id}
+                          className="group relative aspect-[4/3] overflow-hidden rounded-md border border-[#DCD3C2] bg-[#EFE9DD]"
+                        >
+                          {item.kind === 'image' ? (
+                            <img
+                              src={item.previewUrl}
+                              alt={item.file.name}
+                              className="h-full w-full object-cover"
+                            />
+                          ) : (
+                            <div className="relative h-full w-full bg-[#1C2A23]">
+                              <video
+                                src={item.previewUrl}
+                                muted
+                                playsInline
+                                preload="metadata"
+                                className="h-full w-full object-cover opacity-90"
+                              />
+                              <span className="pointer-events-none absolute bottom-1 left-1 inline-flex items-center gap-1 rounded bg-[#1C2A23]/80 px-1.5 py-0.5 text-[10px] font-medium text-[#FDFBF7] tabular-nums">
+                                <Film className="h-3 w-3" aria-hidden="true" />
+                                Video
+                              </span>
+                            </div>
+                          )}
+                          <span className="pointer-events-none absolute bottom-1 right-1 rounded bg-[#1C2A23]/70 px-1 py-0.5 text-[10px] text-[#FDFBF7] tabular-nums">
+                            {formatFileSize(item.file.size)}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => handleRemovePendingMedia(item.id)}
+                            aria-label={`Xóa tệp ${item.file.name}`}
+                            className="absolute right-1 top-1 inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-[#1C2A23]/80 text-[#FDFBF7] transition-colors hover:bg-[#B55331]"
+                          >
+                            <X className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
               </div>
 
               {formError && (
@@ -422,14 +633,23 @@ export function PlaceModal({
 
               <button
                 type="submit"
-                className="mt-3 cursor-pointer rounded-md bg-[#B55331] px-4 py-2 text-xs font-semibold text-[#FDFBF7] transition-colors hover:bg-[#933F22]"
+                disabled={submittingMedia}
+                className="mt-3 cursor-pointer rounded-md bg-[#B55331] px-4 py-2 text-xs font-semibold text-[#FDFBF7] transition-colors hover:bg-[#933F22] disabled:cursor-wait disabled:opacity-70"
               >
-                Gửi đánh giá
+                {submittingMedia ? 'Đang lưu ảnh/video...' : 'Gửi đánh giá'}
               </button>
             </form>
           </div>
         </div>
       </div>
+
+      {lightboxImage && (
+        <ReviewLightbox
+          src={lightboxImage.src}
+          alt={lightboxImage.alt}
+          onClose={() => setLightboxImage(null)}
+        />
+      )}
     </div>
   );
 }

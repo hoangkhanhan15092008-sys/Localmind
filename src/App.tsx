@@ -17,10 +17,12 @@ import type {
   Place,
   PlaceCategory,
   PlaceReview,
+  ReviewMediaItem,
   SavedItinerary,
   SiteFeedback,
   SiteFeedbackTopic,
 } from './types';
+import { deleteReviewMediaBlobs } from './utils/mediaStorage';
 import {
   estimatePlaceCostVnd,
   generateItinerary,
@@ -313,15 +315,34 @@ export default function App() {
   );
 
   const handleAddReview = useCallback(
-    (placeId: string, author: string, rating: number, comment: string) => {
-      const nextReview = buildPlaceReviewRecord(placeId, author, rating, comment);
+    (
+      placeId: string,
+      author: string,
+      rating: number,
+      comment: string,
+      media?: ReviewMediaItem[]
+    ) => {
+      const nextReview = buildPlaceReviewRecord(
+        placeId,
+        author,
+        rating,
+        comment,
+        new Date(),
+        media
+      );
       setUserReviews((prev) => [nextReview, ...prev]);
     },
     []
   );
 
   const handleDeleteReview = useCallback((reviewId: string) => {
-    setUserReviews((prev) => prev.filter((item) => item.id !== reviewId));
+    setUserReviews((prev) => {
+      const target = prev.find((item) => item.id === reviewId);
+      if (target?.media && target.media.length > 0) {
+        void deleteReviewMediaBlobs(target.media.map((m) => m.id));
+      }
+      return prev.filter((item) => item.id !== reviewId);
+    });
   }, []);
 
   const handleSubmitFeedback = useCallback(
