@@ -35,6 +35,7 @@ export function PlaceModal({
   onPlanWithPlace,
 }: PlaceModalProps) {
   const [imgFailed, setImgFailed] = useState(false);
+  const [activeImage, setActiveImage] = useState<string>('');
   const [rating, setRating] = useState(5);
   const [author, setAuthor] = useState('');
   const [comment, setComment] = useState('');
@@ -43,12 +44,13 @@ export function PlaceModal({
 
   useEffect(() => {
     setImgFailed(false);
+    setActiveImage(place?.image ?? '');
     setRating(5);
     setAuthor('');
     setComment('');
     setFormError(null);
     setFormSuccess(null);
-  }, [place?.id]);
+  }, [place?.id, place?.image]);
 
   useEffect(() => {
     if (!place) return;
@@ -65,6 +67,8 @@ export function PlaceModal({
   const googleMapsUrl = buildGoogleMapsSearchUrl(place);
   const allReviews = getPlaceReviews(place.id, userReviews);
   const ratingSummary = getPlaceRatingSummary(place.id, userReviews);
+  const gallery = place.galleryImages && place.galleryImages.length > 1 ? place.galleryImages : [];
+  const displayedImage = activeImage || place.image;
 
   const handleSubmitReview = (event: React.FormEvent) => {
     event.preventDefault();
@@ -100,7 +104,7 @@ export function PlaceModal({
         <div className="relative aspect-[16/9] max-h-60 w-full shrink-0 overflow-hidden bg-[#EDE7DA]">
           {!imgFailed ? (
             <img
-              src={place.image}
+              src={displayedImage}
               alt={place.name}
               referrerPolicy="no-referrer"
               onError={() => setImgFailed(true)}
@@ -112,6 +116,41 @@ export function PlaceModal({
             </div>
           )}
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#1C2A23]/78 via-[#1C2A23]/20 to-transparent" />
+
+          {gallery.length > 1 && (
+            <div
+              role="group"
+              aria-label="Chọn ảnh địa điểm"
+              className="absolute bottom-3 right-4 z-10 flex items-center gap-1.5"
+            >
+              {gallery.map((src, idx) => {
+                const isSelected = displayedImage === src;
+                return (
+                  <button
+                    key={src}
+                    type="button"
+                    aria-label={`Xem ảnh ${idx + 1} của ${place.name}`}
+                    aria-pressed={isSelected}
+                    onClick={() => {
+                      setImgFailed(false);
+                      setActiveImage(src);
+                    }}
+                    className={`h-10 w-14 cursor-pointer overflow-hidden rounded-md border-2 transition-opacity ${
+                      isSelected
+                        ? 'border-[#FDFBF7] opacity-100 shadow-sm'
+                        : 'border-[#FDFBF7]/50 opacity-75 hover:opacity-100'
+                    }`}
+                  >
+                    <img
+                      src={src}
+                      alt={`${place.name} - ảnh ${idx + 1}`}
+                      className="h-full w-full object-cover"
+                    />
+                  </button>
+                );
+              })}
+            </div>
+          )}
 
           <button
             type="button"

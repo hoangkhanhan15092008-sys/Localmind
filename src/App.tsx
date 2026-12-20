@@ -286,6 +286,15 @@ export default function App() {
     [navigate]
   );
 
+  const handleSearchFromHome = useCallback(
+    (cat: 'all' | PlaceCategory, query: string) => {
+      setSelectedCategory(cat);
+      setSearchQuery(query);
+      navigate('places');
+    },
+    [navigate]
+  );
+
   const handleViewOnMap = useCallback(
     (place: Place) => {
       setFocusedMapPlace(place);
@@ -344,6 +353,7 @@ export default function App() {
             favoriteIds={favoriteIds}
             userReviews={userReviews}
             onSubmitPrompt={handlePromptFromHome}
+            onSearchPlaces={handleSearchFromHome}
             onNavigate={navigate}
             onBrowseCategory={handleBrowseCategory}
             onToggleFavorite={handleToggleFavorite}
@@ -371,6 +381,7 @@ export default function App() {
               setFocusedMapPlace(null);
               navigate('map');
             }}
+            onOpenSearch={() => navigate('places')}
             onToggleFavorite={handleToggleFavorite}
             onSelectPlace={setModalPlace}
           />
@@ -399,6 +410,7 @@ export default function App() {
             onToggleFavorite={handleToggleFavorite}
             onSelectPlace={setModalPlace}
             onViewOnMap={handleViewOnMap}
+            onNavigate={navigate}
           />
         )}
 

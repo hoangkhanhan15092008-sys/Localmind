@@ -11,8 +11,8 @@ interface HeaderProps {
 const NAV_ITEMS: Array<{ id: NavTab; label: string }> = [
   { id: 'home', label: 'Trang chủ' },
   { id: 'planner', label: 'AI Lịch trình' },
+  { id: 'places', label: 'Tìm kiếm' },
   { id: 'map', label: 'Bản đồ' },
-  { id: 'places', label: 'Địa điểm' },
   { id: 'saved', label: 'Đã lưu' },
   { id: 'feedback', label: 'Góp ý' },
 ];

@@ -14,6 +14,7 @@ export interface Place {
   lat: number;
   lng: number;
   image: string;
+  galleryImages?: string[];
   summary: string;
   highlights: string[];
   bestTime: string;

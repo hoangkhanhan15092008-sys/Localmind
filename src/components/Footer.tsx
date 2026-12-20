@@ -24,11 +24,11 @@ export function Footer({ onNavigate }: FooterProps) {
           <button type="button" onClick={() => onNavigate('planner')} className="cursor-pointer transition-colors hover:text-[#1C2A23]">
             AI Lịch trình
           </button>
+          <button type="button" onClick={() => onNavigate('places')} className="cursor-pointer transition-colors hover:text-[#1C2A23]">
+            Tìm kiếm địa điểm
+          </button>
           <button type="button" onClick={() => onNavigate('map')} className="cursor-pointer transition-colors hover:text-[#1C2A23]">
             Bản đồ &amp; Google Maps
-          </button>
-          <button type="button" onClick={() => onNavigate('places')} className="cursor-pointer transition-colors hover:text-[#1C2A23]">
-            Danh sách địa điểm
           </button>
           <button type="button" onClick={() => onNavigate('saved')} className="cursor-pointer transition-colors hover:text-[#1C2A23]">
             Đã lưu

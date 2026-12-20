@@ -1,5 +1,14 @@
 import { useState } from 'react';
-import { ArrowRight, Compass, Map as MapIcon, Search } from 'lucide-react';
+import {
+  ArrowRight,
+  BedDouble,
+  Compass,
+  Landmark,
+  Map as MapIcon,
+  Search,
+  Sparkles,
+  UtensilsCrossed,
+} from 'lucide-react';
 import {
   CATEGORY_META,
   HERO_IMAGE,
@@ -9,12 +18,14 @@ import {
 } from '../data/places';
 import type { NavTab, Place, PlaceCategory, PlaceReview } from '../types';
 import { getPlaceRatingSummary } from '../utils/reviews';
+import { SEARCH_QUICK_CHIPS } from '../utils/search';
 import { PlaceCard } from './PlaceCard';
 
 interface HomeViewProps {
   favoriteIds: string[];
   userReviews: PlaceReview[];
   onSubmitPrompt: (query: string) => void;
+  onSearchPlaces: (category: 'all' | PlaceCategory, query: string) => void;
   onNavigate: (tab: NavTab) => void;
   onBrowseCategory: (category: PlaceCategory) => void;
   onToggleFavorite: (placeId: string) => void;
@@ -26,18 +37,26 @@ export function HomeView({
   favoriteIds,
   userReviews,
   onSubmitPrompt,
+  onSearchPlaces,
   onNavigate,
   onBrowseCategory,
   onToggleFavorite,
   onSelectPlace,
   onViewOnMap,
 }: HomeViewProps) {
+  const [heroMode, setHeroMode] = useState<'ai' | 'search'>('ai');
   const [prompt, setPrompt] = useState('');
+  const [quickSearchQuery, setQuickSearchQuery] = useState('');
+  const [quickSearchCategory, setQuickSearchCategory] = useState<'all' | PlaceCategory>('all');
 
   const handleFormSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const text = prompt.trim() || QUICK_PROMPT_ITEMS[0].prompt;
-    onSubmitPrompt(text);
+    if (heroMode === 'ai') {
+      const text = prompt.trim() || QUICK_PROMPT_ITEMS[0].prompt;
+      onSubmitPrompt(text);
+      return;
+    }
+    onSearchPlaces(quickSearchCategory, quickSearchQuery.trim());
   };
 
   const featuredPlaces = [
@@ -76,51 +95,170 @@ export function HomeView({
               Đi Huế theo nhịp riêng của bạn, từ món hến sớm đến hoàng hôn sông Hương
             </h1>
             <p className="mt-4 max-w-2xl text-base leading-relaxed text-[#EAE3D5]">
-              Nhập nhu cầu bằng tiếng Việt tự nhiên để AI sắp xếp lịch trình ăn uống, tham quan và lưu trú hợp lý — kèm lộ trình trực tiếp trên bản đồ.
+              Dùng mục <strong className="font-semibold text-[#FDFBF7]">AI Lịch trình</strong> để tự động sắp xếp chuyến đi theo ngày và ngân sách, hoặc chuyển sang <strong className="font-semibold text-[#FDFBF7]">Tìm kiếm riêng</strong> để tra cứu nhanh quán ăn, điểm tham quan và khách sạn.
             </p>
 
-            {/* Primary AI Quick Prompt Bar */}
-            <form
-              onSubmit={handleFormSubmit}
-              className="mt-7 flex flex-col gap-2.5 rounded-xl bg-[#FDFBF7]/96 p-2 shadow-xl backdrop-blur-sm sm:flex-row sm:items-center"
-            >
-              <label htmlFor="hero-ai-prompt" className="sr-only">
-                Nhập nhu cầu chuyến đi Huế
-              </label>
-              <div className="flex flex-1 items-center gap-3 px-3 py-2">
-                <Search className="h-4 w-4 shrink-0 text-[#8C6324]" aria-hidden="true" />
-                <input
-                  id="hero-ai-prompt"
-                  type="text"
-                  value={prompt}
-                  onChange={(e) => setPrompt(e.target.value)}
-                  placeholder="Ví dụ: 1 ngày 800k ăn bún hến, thăm Hoàng Thành..."
-                  className="w-full bg-transparent text-sm text-[#1C2A23] placeholder:text-[#7B7264] focus:outline-none"
-                />
-              </div>
-              <button
-                type="submit"
-                className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#B55331] px-5 py-3 text-sm font-semibold text-[#FDFBF7] transition-colors hover:bg-[#933F22] whitespace-nowrap"
+            {/* Dual-mode Hero Panel: AI Lịch trình vs. Tìm kiếm riêng */}
+            <div className="mt-7">
+              <div
+                role="tablist"
+                aria-label="Chọn chế độ khám phá"
+                className="inline-flex rounded-t-xl border border-b-0 border-[#FDFBF7]/25 bg-[#1C2A23]/65 p-1 backdrop-blur-sm"
               >
-                <span>Lập lịch trình AI</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </button>
-            </form>
-
-            {/* Quick suggestion chips */}
-            <div className="mt-4 flex flex-wrap gap-2">
-              {QUICK_PROMPT_ITEMS.map((item) => (
                 <button
-                  key={item.prompt}
                   type="button"
-                  onClick={() => onSubmitPrompt(item.prompt)}
-                  title={item.prompt}
-                  className="cursor-pointer rounded-md border border-[#FDFBF7]/32 bg-[#1C2A23]/48 px-3 py-1.5 text-xs font-medium text-[#F7F3EB] backdrop-blur-sm transition-colors hover:border-[#FDFBF7]/65 hover:bg-[#FDFBF7]/18 whitespace-nowrap"
+                  role="tab"
+                  aria-selected={heroMode === 'ai'}
+                  onClick={() => setHeroMode('ai')}
+                  className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold transition-colors whitespace-nowrap ${
+                    heroMode === 'ai'
+                      ? 'bg-[#FDFBF7] text-[#1C2A23] shadow-sm'
+                      : 'text-[#EAE3D5] hover:text-[#FDFBF7]'
+                  }`}
                 >
-                  {item.label}
+                  <Sparkles
+                    className={`h-3.5 w-3.5 ${heroMode === 'ai' ? 'text-[#B55331]' : 'text-[#EAE3D5]'}`}
+                    aria-hidden="true"
+                  />
+                  <span>AI Lập lịch trình</span>
                 </button>
-              ))}
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={heroMode === 'search'}
+                  onClick={() => setHeroMode('search')}
+                  className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold transition-colors whitespace-nowrap ${
+                    heroMode === 'search'
+                      ? 'bg-[#FDFBF7] text-[#1C2A23] shadow-sm'
+                      : 'text-[#EAE3D5] hover:text-[#FDFBF7]'
+                  }`}
+                >
+                  <Search
+                    className={`h-3.5 w-3.5 ${heroMode === 'search' ? 'text-[#283B32]' : 'text-[#EAE3D5]'}`}
+                    aria-hidden="true"
+                  />
+                  <span>Tìm kiếm riêng</span>
+                </button>
+              </div>
+
+              <form
+                onSubmit={handleFormSubmit}
+                className="flex flex-col gap-2.5 rounded-b-xl rounded-tr-xl bg-[#FDFBF7]/96 p-2 shadow-xl backdrop-blur-sm sm:flex-row sm:items-center"
+              >
+                {heroMode === 'ai' ? (
+                  <>
+                    <label htmlFor="hero-ai-prompt" className="sr-only">
+                      Nhập nhu cầu lịch trình Huế
+                    </label>
+                    <div className="flex flex-1 items-center gap-3 px-3 py-2">
+                      <Sparkles className="h-4 w-4 shrink-0 text-[#B55331]" aria-hidden="true" />
+                      <input
+                        id="hero-ai-prompt"
+                        type="text"
+                        value={prompt}
+                        onChange={(e) => setPrompt(e.target.value)}
+                        placeholder="Ví dụ: 2 ngày 1 đêm 1,5tr ăn bún hến, thăm Hoàng Thành..."
+                        className="w-full bg-transparent text-sm text-[#1C2A23] placeholder:text-[#7B7264] focus:outline-none"
+                      />
+                    </div>
+                    <button
+                      type="submit"
+                      className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#B55331] px-5 py-3 text-sm font-semibold text-[#FDFBF7] transition-colors hover:bg-[#933F22] whitespace-nowrap"
+                    >
+                      <span>Lập lịch trình AI</span>
+                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <label htmlFor="hero-search-category" className="sr-only">
+                      Chọn danh mục cần tìm
+                    </label>
+                    <select
+                      id="hero-search-category"
+                      value={quickSearchCategory}
+                      onChange={(e) => setQuickSearchCategory(e.target.value as 'all' | PlaceCategory)}
+                      className="cursor-pointer rounded-lg border border-[#DCD3C2] bg-[#F7F3EB] px-3 py-2.5 text-xs font-semibold text-[#1C2A23] focus:border-[#283B32] focus:outline-none sm:w-44"
+                    >
+                      <option value="all">Tất cả danh mục</option>
+                      <option value="food">Ăn uống</option>
+                      <option value="tourism">Du lịch</option>
+                      <option value="stay">Khách sạn / Homestay</option>
+                    </select>
+
+                    <label htmlFor="hero-direct-search" className="sr-only">
+                      Tìm kiếm quán ăn, điểm du lịch hoặc khách sạn
+                    </label>
+                    <div className="flex flex-1 items-center gap-2.5 px-2.5 py-2">
+                      <Search className="h-4 w-4 shrink-0 text-[#283B32]" aria-hidden="true" />
+                      <input
+                        id="hero-direct-search"
+                        type="search"
+                        value={quickSearchQuery}
+                        onChange={(e) => setQuickSearchQuery(e.target.value)}
+                        placeholder="Tìm tên quán, đường, phường..."
+                        className="w-full bg-transparent text-sm text-[#1C2A23] placeholder:text-[#7B7264] focus:outline-none"
+                      />
+                    </div>
+                    <button
+                      type="submit"
+                      className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#283B32] px-5 py-3 text-sm font-semibold text-[#FDFBF7] transition-colors hover:bg-[#1C2A23] whitespace-nowrap"
+                    >
+                      <span>Tìm ngay</span>
+                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  </>
+                )}
+              </form>
             </div>
+
+            {/* Quick suggestion chips matching active mode */}
+            {heroMode === 'ai' ? (
+              <div className="mt-4 flex flex-wrap gap-2">
+                {QUICK_PROMPT_ITEMS.map((item) => (
+                  <button
+                    key={item.prompt}
+                    type="button"
+                    onClick={() => onSubmitPrompt(item.prompt)}
+                    title={item.prompt}
+                    className="cursor-pointer rounded-md border border-[#FDFBF7]/32 bg-[#1C2A23]/48 px-3 py-1.5 text-xs font-medium text-[#F7F3EB] backdrop-blur-sm transition-colors hover:border-[#FDFBF7]/65 hover:bg-[#FDFBF7]/18 whitespace-nowrap"
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <div className="mt-4 flex flex-wrap items-center gap-2">
+                {([
+                  { id: 'food' as const, label: 'Ăn uống', icon: UtensilsCrossed },
+                  { id: 'tourism' as const, label: 'Du lịch', icon: Landmark },
+                  { id: 'stay' as const, label: 'Khách sạn / Homestay', icon: BedDouble },
+                ]).map((cat) => {
+                  const Icon = cat.icon;
+                  return (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      onClick={() => onBrowseCategory(cat.id)}
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-[#FDFBF7]/45 bg-[#283B32]/65 px-3 py-1.5 text-xs font-semibold text-[#FDFBF7] backdrop-blur-sm transition-colors hover:bg-[#283B32] whitespace-nowrap"
+                    >
+                      <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>{cat.label}</span>
+                    </button>
+                  );
+                })}
+                {SEARCH_QUICK_CHIPS[quickSearchCategory].slice(0, 4).map((chip) => (
+                  <button
+                    key={chip}
+                    type="button"
+                    onClick={() => onSearchPlaces(quickSearchCategory, chip)}
+                    className="cursor-pointer rounded-md border border-[#FDFBF7]/28 bg-[#1C2A23]/45 px-3 py-1.5 text-xs font-medium text-[#F7F3EB] backdrop-blur-sm transition-colors hover:border-[#FDFBF7]/65 hover:bg-[#FDFBF7]/18 whitespace-nowrap"
+                  >
+                    {chip}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </section>
